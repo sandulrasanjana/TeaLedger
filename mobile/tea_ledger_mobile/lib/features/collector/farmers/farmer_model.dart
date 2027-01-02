@@ -10,6 +10,10 @@ class Farmer {
     required this.isActive,
     required this.createdAt,
     this.updatedAt,
+    this.collectionArea,
+    this.assignedCollectorName,
+    this.monthlyCollectedWeightKg,
+    this.outstandingLoanBalance,
   });
 
   final String farmerId;
@@ -22,6 +26,36 @@ class Farmer {
   final bool isActive;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final String? collectionArea;
+  final String? assignedCollectorName;
+  final double? monthlyCollectedWeightKg;
+  final double? outstandingLoanBalance;
+
+  String get initials {
+    final parts = fullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+
+    if (parts.isEmpty) return '?';
+
+    if (parts.length == 1) {
+      return parts.first.substring(0, 1).toUpperCase();
+    }
+
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
+  static double? _nullableDouble(dynamic value) {
+    if (value == null) return null;
+
+    if (value is num) {
+      return value.toDouble();
+    }
+
+    return double.tryParse(value.toString());
+  }
 
   factory Farmer.fromJson(Map<String, dynamic> json) {
     return Farmer(
@@ -39,6 +73,12 @@ class Farmer {
       updatedAt: json['updatedAt'] == null
           ? null
           : DateTime.tryParse(json['updatedAt'].toString()),
+      collectionArea: json['collectionArea']?.toString(),
+      assignedCollectorName: json['assignedCollectorName']?.toString(),
+      monthlyCollectedWeightKg: _nullableDouble(
+        json['monthlyCollectedWeightKg'],
+      ),
+      outstandingLoanBalance: _nullableDouble(json['outstandingLoanBalance']),
     );
   }
 }
